@@ -1,8 +1,8 @@
 # Vertex
 
-One app for SRM timetable, attendance and marks. 1,100+ users.
+**An app for SRM students that answers one question: how many classes can I still miss? Timetable, marks and attendance in one place. 1,100+ users.**
 
-**[Open vrtex.tech](https://vrtex.tech)**
+I have built and run it since November 2025. **[Open vrtex.tech](https://vrtex.tech)**
 
 <p>
 <picture>
@@ -11,15 +11,17 @@ One app for SRM timetable, attendance and marks. 1,100+ users.
 </picture>
 </p>
 
-<sub>Sample data. The student is made up.</sub>
+<sub>The real app with sample data. The student is made up.</sub>
 
 ## The idea
 
 A student portal tells you your attendance is 88.9%. What you want to know is whether you can
-skip tomorrow. Vertex answers that: each subject shows the classes you can still miss before
-you drop below 75%, tightest first.
+skip tomorrow. With 40 of 45 classes attended you can miss 8 more before you drop below 75%.
+With 8 of 9, the same percentage, you can miss 1. So Vertex shows the number of classes, and
+puts the subject with the least room at the top.
 
 <p align="center"><img src="./assets/demo.gif" width="300" alt="Walking through Vertex: home, attendance by margin, timetable, and back"></p>
+<p align="center"><sub>Sample data again. Loading screens are cut out.</sub></p>
 
 ## What's inside
 
@@ -35,24 +37,29 @@ you drop below 75%, tightest first.
 
 ```mermaid
 flowchart LR
-  subgraph web["Web version, first"]
-    site["App<br/>Next.js"] --> lb["Load balancer<br/>Go"] --> api["Backends<br/>Go, Fiber"]
+  subgraph web["First version: a website and servers"]
+    site["App<br/>Next.js"] --> lb["My load balancer<br/>Go"] --> api["Backends<br/>Go, Fiber"]
   end
-  subgraph phone["Android app, newer"]
-    app["Same app<br/>Next.js, Capacitor"] --> native["Native services<br/>Java"]
+  subgraph phone["Now, on Android: on the phone itself"]
+    app["Same screens<br/>Next.js, Capacitor"] --> native["Work on the phone<br/>Java"]
   end
   api --> db[("Supabase<br/>Postgres")]
-  app --> db
+  app -- "friends, backup" --> db
 ```
 
-- **I wrote the load balancer.** It checks each backend's health, routes around dead ones,
-  limits requests per client, and has a live console with latency percentiles per backend.
-- **Then I moved the work onto the phone.** The Android app reads academic data on the device
-  and uses Supabase for social features and encrypted backup.
-- **One bad reply isn't a logout.** A rejected request is tried three times before the app
-  signs anyone out.
+- **First I wrote a load balancer.** It stood in front of the Go backends, checked which ones were
+  healthy, sent requests around the dead ones, limited how much one client could ask for, and
+  had a live console.
+- **Then I moved the work onto the phone.** The Android app reads a student's own data on the
+  device, opens without internet, and rings class reminders from the timetable it already has.
+  The servers keep the social features and an encrypted backup.
+- **One number, one formula.** The home screen once said 90.1% and the attendance screen 87.0%,
+  from the same data at the same moment. One took the average of the subjects, the other
+  counted all classes. Now both call the same function.
+- **Old numbers say they are old.** If a refresh fails, the app keeps the last good numbers and
+  marks them, instead of showing an empty screen.
 
 ## About this repo
 
 This is the showcase; the source is private. Vertex is an independent student project, not an
-official SRM app.
+official SRM app. The numbers come from the college's own records and can be late there.
